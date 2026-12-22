@@ -43,3 +43,14 @@ def test_the_bridge_asks_for_its_own_identity_and_hands_it_to_the_bridge():
     ctor.assert_called_once_with(app_name=APP_NAME)
     assert bridge.call_args.kwargs.get("identity") is identity, (
         "the bridge was built without the application's identity")
+
+
+def test_the_missing_identity_hint_names_the_bridge_identity():
+    import asyncio
+    from hm_deltachat_bridge import __main__ as entry
+    identity = _identity()
+    identity.access_key = ""
+    with patch.object(entry, "NodeIdentity", return_value=identity), \
+         pytest.raises(RuntimeError) as error:
+        asyncio.run(entry._amain("a@b", "pw", "", "", "", 0))
+    assert f"'hivemind-client --app {APP_NAME} set-identity'" in str(error.value)

@@ -38,7 +38,7 @@ hivemind-client --app deltachat-bridge set-identity \
 If neither the options nor a stored identity supply a key, password, and host, the bridge raises:
 
 ```
-NodeIdentity not set, please pass key/password/host or call 'hivemind-client set-identity'
+NodeIdentity not set, please pass key/password/host or call 'hivemind-client --app deltachat-bridge set-identity'
 ```
 
 ## Reply routing
