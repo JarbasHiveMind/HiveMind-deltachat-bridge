@@ -30,9 +30,22 @@ The command reads no environment variables. A password on the command line is vi
 
 The library stores the account database in the temporary directory, as `HiveMindDeltaChatBridge_<address>`. The database holds the account and its encryption keys. Many systems clear the temporary directory at start-up. To keep the database, set `TMPDIR` to a persistent directory before you start the bridge.
 
+## Invite link
+
+A user needs the invite link or the QR code of the bot. The address alone does not give an encrypted chat, and the bridge shows no link ([issue 70](https://github.com/JarbasHiveMind/HiveMind-deltachat-bridge/issues/70)). The Delta Chat library returns the link for the account. From Python:
+
+```python
+from hm_deltachat_bridge.deltabot import DeltaChatBot
+
+bot = DeltaChatBot(email="bot@example.com", password="<mailbox password>")
+print(bot.account.get_setup_contact_qr())
+```
+
+Run it with the same `TMPDIR` as the bridge, because the link belongs to the account database. Do not run it while the bridge runs. Give the link to each user. In the Delta Chat app, the user opens the link or scans it as a QR code.
+
 ## Who can reach the server
 
-The bridge accepts a chat request from each sender. Each person who knows the address of the bot can send utterances to your server. The command has no option to limit the senders. To limit them, start the bridge from Python and set `allowed_emails`. See [Configuration](configuration.md#python-use).
+The bridge accepts a chat request from each sender. Each person who has the invite link of the bot can send utterances to your server. The command has no option to limit the senders. To limit them, start the bridge from Python and set `allowed_emails`. See [Configuration](configuration.md#python-use).
 
 Delta Chat encrypts messages between the user and the bot. The bridge and the server read the text.
 

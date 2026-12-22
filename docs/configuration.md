@@ -3,7 +3,7 @@
 covers: each option of the command, the identity file, the message flow and the Python class
 source: hm_deltachat_bridge/__main__.py, hm_deltachat_bridge/__init__.py, hm_deltachat_bridge/deltabot.py
 generated: no
-verify: for f in $(grep -ohE -- "--[a-z][a-z-]*" docs/configuration.md | sort -u); do grep -qF -- "\"$f\"" hm_deltachat_bridge/__main__.py || case $f in --app|--name|--allow|--allow-weak-password|--access-key|--prerelease) ;; *) exit 1;; esac; done
+verify: for f in $(grep -ohE -- "--[a-z][a-z-]*" docs/configuration.md | sort -u); do grep -qF -- "\"$f\"" hm_deltachat_bridge/__main__.py || case $f in --app|--name|--allow|--allow-weak-password|--access-key|--prerelease|--python) ;; *) exit 1;; esac; done
 see: troubleshooting.md
 -->
 
@@ -52,7 +52,7 @@ The bridge ignores system messages of Delta Chat. It sends the sender address in
 
 ## Connection loss
 
-When the server connection closes, the bridge connects again. The delay starts at 1 second and increases to 60 seconds. When the server refuses the identity, the bridge stops and exits with code 1.
+When the server connection closes, the bridge connects again. The delay starts at 1 second and increases to 60 seconds. When the server refuses the identity after a lost connection, the bridge stops and exits with code 1. A refusal at the first connection does not stop the process ([issue 68](https://github.com/JarbasHiveMind/HiveMind-deltachat-bridge/issues/68)).
 
 ## Python use
 
@@ -85,7 +85,7 @@ The constructor configures the mailbox, so it needs a real account. It also acce
 
 ## Test against a real mailbox
 
-`tests/e2e/test_deltachat_live.py` sends real mail. It skips when the first two variables are not set.
+`tests/e2e/test_deltachat_live.py` sends real mail. It skips when the first two variables are not set. It needs a checkout and the `test` extra.
 
 | Variable | Meaning |
 | :--- | :--- |
@@ -93,7 +93,10 @@ The constructor configures the mailbox, so it needs a real account. It also acce
 | `DELTACHAT_PEER_ADDR`, `DELTACHAT_PEER_PASSWORD` | Optional second account that receives the message |
 
 ```bash
-pytest tests/e2e/test_deltachat_live.py
+git clone https://github.com/JarbasHiveMind/HiveMind-deltachat-bridge
+cd HiveMind-deltachat-bridge
+uv venv && uv pip install --python .venv/bin/python --prerelease=allow -e ".[test]"
+.venv/bin/python -m pytest tests/e2e/test_deltachat_live.py
 ```
 
 ---

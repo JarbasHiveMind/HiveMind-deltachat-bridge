@@ -53,7 +53,7 @@ hivemind-client --app deltachat-bridge set-identity \
 hm-deltachat-bridge --email bot@example.com --email-password "<mailbox password>"
 ```
 
-Then send a message to the address of the bot from a Delta Chat app.
+A user needs the invite link or the QR code of the bot. The address alone does not give an encrypted chat, and the bridge shows no link ([issue 70](https://github.com/JarbasHiveMind/HiveMind-deltachat-bridge/issues/70)). [Bot mailbox](docs/account.md#invite-link) shows how to read it.
 
 ## Documentation
 
