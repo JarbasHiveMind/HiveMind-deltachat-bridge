@@ -26,7 +26,7 @@ async def _amain(email: str, email_password: str,
     if not key or not password or not host:
         raise RuntimeError(
             "NodeIdentity not set, please pass key/password/host or "
-            "call 'hivemind-client set-identity'"
+            "call 'hivemind-client --app deltachat-bridge set-identity'"
         )
 
     bridge = HiveMindDeltaChatBridge(

@@ -89,7 +89,7 @@ The bridge forwards the message to the hub, waits for the `speak` reply, and ans
 | `--host` | HiveMind host (a `ws://` prefix is added if no scheme) | read from identity file |
 | `--port` | HiveMind port | `5678` |
 
-When `--key/--password/--host` are omitted they are read from the stored `NodeIdentity`. If none are available the bridge exits pointing you at `hivemind-client set-identity`.
+When `--key/--password/--host` are omitted they are read from the stored `NodeIdentity`. If none are available the bridge exits pointing you at `hivemind-client --app deltachat-bridge set-identity`.
 
 ## Troubleshooting
 
