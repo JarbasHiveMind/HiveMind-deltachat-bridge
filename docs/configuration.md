@@ -1,53 +1,100 @@
-# Configuration & Credentials Reference
+# Configuration
+<!-- agent-hint
+covers: each option of the command, the identity file, the message flow and the Python class
+source: hm_deltachat_bridge/__main__.py, hm_deltachat_bridge/__init__.py, hm_deltachat_bridge/deltabot.py
+generated: no
+verify: for f in $(grep -ohE -- "--[a-z][a-z-]*" docs/configuration.md | sort -u); do grep -qF -- "\"$f\"" hm_deltachat_bridge/__main__.py || case $f in --app|--name|--allow|--allow-weak-password|--access-key|--prerelease) ;; *) exit 1;; esac; done
+see: troubleshooting.md
+-->
 
-The bridge needs two sets of credentials: one for the bot mailbox, one for the HiveMind hub.
+This page lists the options of `hm-deltachat-bridge` and tells you how a message moves through the bridge.
 
-## DeltaChat (mailbox) credentials
-
-| Option | Meaning |
-| --- | --- |
-| `--email` | The bot's email address. This is the address users message to reach the hub. |
-| `--email-password` | The mailbox password (or app password where the provider requires one). |
-
-DeltaChat configures itself from the address and password: it discovers IMAP/SMTP settings for common providers automatically. A local account database is created in the system temp directory, keyed by the address.
-
-### Sender allowlist
-
-The underlying bot supports an `allowed_emails` allowlist. When empty (the default) it accepts messages from any sender. There is no CLI flag for it yet. Set it programmatically on `DeltaChatBot` if you need to restrict access.
-
-## HiveMind credentials
-
-| Option | Meaning | Default |
-| --- | --- | --- |
-| `--key` | HiveMind access key, from `hivemind-core add-client`. | read from identity file |
-| `--password` | HiveMind password, from `hivemind-core add-client`. | read from identity file |
-| `--host` | Hub host. A `ws://` prefix is added automatically if you omit the scheme. | read from identity file |
-| `--port` | Hub port. | `5678` |
-
-### Identity file
-
-When `--key/--password/--host` are not passed, the bridge reads them from the stored `NodeIdentity`. Set it once:
+## Example
 
 ```bash
-hivemind-client --app deltachat-bridge set-identity \
-  --key "your-access-key" \
-  --password "your-password" \
-  --host "ws://192.168.1.100"
+hm-deltachat-bridge \
+  --email bot@example.com --email-password "<mailbox password>" \
+  --key "<access key>" --password "<password>" \
+  --host 192.168.1.100 --port 5678
 ```
 
-If neither the options nor a stored identity supply a key, password, and host, the bridge raises:
+## Options
 
+| Option | Default | Effect |
+| :--- | :--- | :--- |
+| `--email` | none | Address of the bot |
+| `--email-password` | none | Password of the mailbox |
+| `--key` | identity file | HiveMind access key |
+| `--password` | identity file | HiveMind password |
+| `--host` | identity file | Server host. The bridge adds `ws://` when the value has no scheme |
+| `--port` | `5678` | Server port. The bridge does not read the stored port |
+
+The command logs at `DEBUG` level. The log shows the text of the messages.
+
+## Identity file
+
+The bridge reads `~/.config/hivemind/deltachat-bridge/_identity.json`. If that file does not exist and the shared `~/.config/hivemind/_identity.json` exists, the bridge reads the shared file and logs a warning. Use one identity for each running bridge.
+
+## Message flow
+
+```mermaid
+sequenceDiagram
+    participant U as Delta Chat user
+    participant B as Bridge
+    participant S as hivemind-core
+    U->>B: text message
+    B->>S: recognizer_loop:utterance (context deltachat_addr)
+    S->>B: speak (context deltachat_addr)
+    B->>U: reply in the same chat
 ```
-NodeIdentity not set, please pass key/password/host or call 'hivemind-client --app deltachat-bridge set-identity'
+
+The bridge ignores system messages of Delta Chat. It sends the sender address in `context["deltachat_addr"]`. It sends each `speak` utterance to that address without changes. It drops a `speak` message that has no `deltachat_addr`.
+
+## Connection loss
+
+When the server connection closes, the bridge connects again. The delay starts at 1 second and increases to 60 seconds. When the server refuses the identity, the bridge stops and exits with code 1.
+
+## Python use
+
+`HiveMindDeltaChatBridge` is an asyncio object. Set `allowed_emails` to limit the senders. An empty list allows each sender.
+
+```python
+import asyncio
+from hm_deltachat_bridge import HiveMindDeltaChatBridge
+
+async def main():
+    bridge = HiveMindDeltaChatBridge(
+        email="bot@example.com",
+        email_password="<mailbox password>",
+        key="<access key>",
+        password="<password>",
+        host="ws://192.168.1.100",
+        port=5678,
+    )
+    bridge.bot.allowed_emails = ["alice@example.com"]
+    await bridge.start()
+    try:
+        await asyncio.Event().wait()
+    finally:
+        await bridge.stop()
+
+asyncio.run(main())
 ```
 
-## Reply routing
+The constructor configures the mailbox, so it needs a real account. It also accepts a ready `client` and `bot` object.
 
-Outbound utterances are tagged with the sender's address (`deltachat_addr`) in the message context. The hub echoes that context on its `speak` reply, and the bridge uses it to deliver the answer to the originating chat. A `speak` reply that arrives without `deltachat_addr` is logged and dropped.
+## Test against a real mailbox
 
-## Encryption
+`tests/e2e/test_deltachat_live.py` sends real mail. It skips when the first two variables are not set.
 
-The HiveMind connection is authenticated and encrypted by the protocol layer (handled by `hivemind-bus-client`). DeltaChat itself provides end-to-end encryption (Autocrypt) for the email transport between users and the bot mailbox.
+| Variable | Meaning |
+| :--- | :--- |
+| `DELTACHAT_ADDR`, `DELTACHAT_PASSWORD` | Account of the bot |
+| `DELTACHAT_PEER_ADDR`, `DELTACHAT_PEER_PASSWORD` | Optional second account that receives the message |
+
+```bash
+pytest tests/e2e/test_deltachat_live.py
+```
 
 ---
-[← Accounts & chatmail](accounts-and-chatmail.md) · [Home](../readme.md) · [Examples →](examples.md)
+[← Server setup](setup.md) · [Home](index.md) · [Troubleshooting →](troubleshooting.md)
