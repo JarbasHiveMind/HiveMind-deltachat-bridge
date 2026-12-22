@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.7a3](https://github.com/JarbasHiveMind/HiveMind-deltachat-bridge/tree/0.1.7a3) (2026-12-22)
+
+[Full Changelog](https://github.com/JarbasHiveMind/HiveMind-deltachat-bridge/compare/0.1.7a2...0.1.7a3)
+
+**Merged pull requests:**
+
+- chore: require Python 3.11 or later [\#63](https://github.com/JarbasHiveMind/HiveMind-deltachat-bridge/pull/63) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.7a2](https://github.com/JarbasHiveMind/HiveMind-deltachat-bridge/tree/0.1.7a2) (2026-11-27)
 
 [Full Changelog](https://github.com/JarbasHiveMind/HiveMind-deltachat-bridge/compare/0.1.7a1...0.1.7a2)
