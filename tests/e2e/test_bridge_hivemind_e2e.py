@@ -37,6 +37,8 @@ from types import ModuleType, SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
+from hivemind_bus_client.identity import NodeIdentity
+from json_database import JsonStorage
 from ovos_bus_client.message import Message
 
 from hivescope.topology import TopologyBuilder
@@ -164,13 +166,15 @@ class _BridgeRunner:
     the deltachat library thread when it fires ``ac_incoming_message``.
     """
 
-    def __init__(self, url, key, password, bot):
+    def __init__(self, tmp_path, url, key, password, bot):
         host, port = _extract_host_port(url)
         self.bridge = HiveMindDeltaChatBridge(
             key=key,
             password=password,
             host=f"ws://{host}",
             port=port,
+            identity=NodeIdentity(
+                identity_file=JsonStorage(str(tmp_path / "identity.json"))),
             bot=bot,
         )
         self._loop = asyncio.new_event_loop()
@@ -193,7 +197,7 @@ class _BridgeRunner:
             self._loop.close()
 
 
-def test_deltachat_to_hivemind_roundtrip():
+def test_deltachat_to_hivemind_roundtrip(tmp_path):
     """Full round-trip: DeltaChat in -> HiveMind hub -> DeltaChat out.
 
     Proves the bridge relays a user's DeltaChat utterance to a real hub, the
@@ -243,7 +247,7 @@ def test_deltachat_to_hivemind_roundtrip():
         bot.start = MagicMock()
 
         url = m.network_protocol.url
-        bridge = _BridgeRunner(url, "dc-key", "dc-Xk39vLq2mN8w-e2e", bot)
+        bridge = _BridgeRunner(tmp_path, url, "dc-key", "dc-Xk39vLq2mN8w-e2e", bot)
         bridge.start(timeout=10)  # completes the HiveMind handshake
         time.sleep(1)  # let the encrypted HELLO register the peer
         assert len(m.connected_peers()) == 1, \
@@ -287,7 +291,7 @@ def test_deltachat_to_hivemind_roundtrip():
         b.stop_all()
 
 
-def test_unanswered_utterance_sends_nothing():
+def test_unanswered_utterance_sends_nothing(tmp_path):
     """If the hub agent never answers, the bridge sends no DeltaChat reply.
 
     Guards against a false-positive where the assertion would pass on stale
@@ -304,7 +308,7 @@ def test_unanswered_utterance_sends_nothing():
         bot = DeltaChatBot(email="bot@example.org", password="hunter2")
         bot.start = MagicMock()
 
-        bridge = _BridgeRunner(m.network_protocol.url, "dc-key2",
+        bridge = _BridgeRunner(tmp_path, m.network_protocol.url, "dc-key2",
                                "dc-Xk39vLq2mN8w-e2e-2", bot)
         bridge.start(timeout=10)
         time.sleep(1)
