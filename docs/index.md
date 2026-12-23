@@ -15,26 +15,20 @@ A user needs the invite link or the QR code of the bot. The address alone does n
 
 ## Quickstart
 
+Use Linux on x86_64 or aarch64. Install the bridge:
+
 ```bash
+uv venv --python 3.13
+. .venv/bin/activate
 uv pip install --prerelease=allow HiveMind-deltachat-bridge
 ```
 
-On the server, add a client for the bridge. The command makes the access key and the password:
+The server must run (`hivemind-core listen`) with an agent. With no agent, a question gets no answer.
+
+On the server, add a client for the bridge. The command prints the access key and the password:
 
 ```bash
 hivemind-core add-client --name deltachat-bridge --allow recognizer_loop:utterance
-```
-
-```text
-Database backend: SQLiteDB
-Credentials added to database!
-
-Node ID: 1
-Admin Privileges: False
-Friendly Name: deltachat-bridge
-Access Key: d9f07db000d165b549f29f55da540b7f
-Password: cf1acc288ad8992cb0390dc00b9249f4
-Allowed Message Types: recognizer_loop:utterance
 ```
 
 On the bridge machine, store the credentials and start the bridge with the mailbox login of the bot:
@@ -51,5 +45,5 @@ hm-deltachat-bridge --email bot@example.com --email-password "<mailbox password>
 | :--- | :--- |
 | [Bot mailbox](account.md) | The mailbox of the bot and who can reach it |
 | [Server setup](setup.md) | The full path from the server to the first reply |
-| [Configuration](configuration.md) | Options, identity file, message flow, Python use |
+| [Configuration](configuration.md) | Options, identity file, message flow, Python use, container image |
 | [Troubleshooting](troubleshooting.md) | Errors and their repair |

@@ -3,11 +3,11 @@
 covers: what the bridge is, how to install it and one quickstart
 source: hm_deltachat_bridge/__main__.py, pyproject.toml
 generated: no
-verify: for f in $(grep -ohE -- "--[a-z][a-z-]*" readme.md | sort -u); do grep -qF -- "\"$f\"" hm_deltachat_bridge/__main__.py || case $f in --app|--name|--allow|--allow-weak-password|--access-key|--prerelease) ;; *) exit 1;; esac; done
+verify: for f in $(grep -ohE -- "--[a-z][a-z-]*" readme.md | sort -u); do grep -qF -- "\"$f\"" hm_deltachat_bridge/__main__.py || case $f in --app|--name|--allow|--allow-weak-password|--access-key|--prerelease|--python) ;; *) exit 1;; esac; done
 see: docs/index.md
 -->
 
-This bridge connects a [Delta Chat](https://delta.chat) account to a [HiveMind](https://github.com/JarbasHiveMind/HiveMind-core) server (`hivemind-core`). A user sends a message to the address of the bot. The bridge sends the text to the server, and returns the spoken reply to the same chat. The bridge is a HiveMind satellite.
+This bridge connects a [Delta Chat](https://delta.chat) account to a [HiveMind](https://github.com/JarbasHiveMind/HiveMind-core) server (`hivemind-core`). A user sends a message to the bot. The bridge sends the text to the server, and returns each `speak` reply to the same chat. The bridge is a HiveMind satellite.
 
 ```text
 Delta Chat  <->  hm-deltachat-bridge  <->  hivemind-core
@@ -15,34 +15,26 @@ Delta Chat  <->  hm-deltachat-bridge  <->  hivemind-core
 
 ## Requirements
 
-- Linux with Python 3.11, 3.12 or 3.13. The `deltachat` package publishes no wheel for other systems or for later Python versions.
-- A `hivemind-core` server that the bridge can reach.
+- Linux on x86_64 or aarch64, with Python 3.11, 3.12 or 3.13. The `deltachat` package publishes no wheel for other systems or for later Python versions.
+- A `hivemind-core` server that the bridge can reach. The server needs an agent, which answers the messages.
 - A mailbox for the bot. See [Bot mailbox](docs/account.md).
 
 ## Install
 
 ```bash
+uv venv --python 3.13
+. .venv/bin/activate
 uv pip install --prerelease=allow HiveMind-deltachat-bridge
 ```
 
 ## Quickstart
 
-On the server, add a client for the bridge. The command makes the access key and the password:
+The server must run (`hivemind-core listen`) with an agent. With no agent, a question gets no answer. [Server setup](docs/setup.md) shows these steps.
+
+On the server, add a client for the bridge. The command prints the access key and the password:
 
 ```bash
 hivemind-core add-client --name deltachat-bridge --allow recognizer_loop:utterance
-```
-
-```text
-Database backend: SQLiteDB
-Credentials added to database!
-
-Node ID: 1
-Admin Privileges: False
-Friendly Name: deltachat-bridge
-Access Key: d9f07db000d165b549f29f55da540b7f
-Password: cf1acc288ad8992cb0390dc00b9249f4
-Allowed Message Types: recognizer_loop:utterance
 ```
 
 On the bridge machine, store the credentials and start the bridge with the mailbox login of the bot:
@@ -62,8 +54,9 @@ A user needs the invite link or the QR code of the bot. The address alone does n
 | [Index](docs/index.md) | The reading order |
 | [Bot mailbox](docs/account.md) | The mailbox of the bot and who can reach it |
 | [Server setup](docs/setup.md) | The full path from the server to the first reply |
-| [Configuration](docs/configuration.md) | Options, identity file, message flow, Python use |
+| [Configuration](docs/configuration.md) | Options, identity file, message flow, Python use, container image |
 | [Troubleshooting](docs/troubleshooting.md) | Errors and their repair |
+| [HiveMind community docs](https://jarbashivemind.github.io/HiveMind-community-docs/integrations/deltachat/) | The page about this bridge in the docs of the HiveMind network |
 
 ## License
 
