@@ -3,7 +3,7 @@
 covers: each option of the command, the identity file, the message flow, the Python class and the container image
 source: hm_deltachat_bridge/__main__.py, hm_deltachat_bridge/__init__.py, hm_deltachat_bridge/deltabot.py, Dockerfile, wait-for-creds.sh
 generated: no
-verify: for f in $(grep -ohE -- "--[a-z][a-z-]*" docs/configuration.md | sort -u); do grep -qF -- "\"$f\"" hm_deltachat_bridge/__main__.py || case $f in --app|--name|--allow|--allow-weak-password|--access-key|--prerelease) ;; *) exit 1;; esac; done
+verify: for f in $(grep -ohE -- "--[a-z][a-z-]*" docs/configuration.md | sort -u); do grep -qF -- "\"$f\"" hm_deltachat_bridge/__main__.py || case $f in --app|--name|--allow|--allow-weak-password|--access-key|--prerelease|--rm) ;; *) exit 1;; esac; done
 see: troubleshooting.md
 -->
 
