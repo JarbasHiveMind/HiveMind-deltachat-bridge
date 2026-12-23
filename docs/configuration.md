@@ -45,14 +45,16 @@ sequenceDiagram
     U->>B: text message
     B->>S: recognizer_loop:utterance (context deltachat_addr)
     S->>B: speak (context deltachat_addr)
-    B->>U: reply in the same chat
+    B->>U: reply in the latest chat of that sender
 ```
 
-The bridge forwards only the text of a message. It ignores system messages of Delta Chat. It sends the sender address in `context["deltachat_addr"]`. It sends each `speak` utterance to that address without changes. It drops a `speak` message that has no `deltachat_addr`.
+The bridge forwards only the text of a message. It ignores system messages of Delta Chat. It sends the sender address in `context["deltachat_addr"]`. It sends each `speak` utterance, without changes, to the chat of the last message from that address. It drops a `speak` message that has no `deltachat_addr`.
 
 ## Connection loss
 
-When the server connection closes, the bridge connects again. Before each attempt it waits a random time, between half of a limit and the limit. The limit starts at 1 second, doubles after each failed attempt and stops at 60 seconds. When the server refuses the identity after a lost connection, the bridge stops and exits with code 1. A refusal at the first connection does not stop the process ([issue 68](https://github.com/JarbasHiveMind/HiveMind-deltachat-bridge/issues/68)).
+When an open server connection drops or closes with an error, the bridge connects again. Before each attempt it waits a random time, between half of a limit and the limit. The limit starts at 1 second, doubles after each failed attempt and stops at 60 seconds. When the server refuses the identity after a lost connection, the bridge stops and exits with code 1. A refusal at the first connection does not stop the process ([issue 68](https://github.com/JarbasHiveMind/HiveMind-deltachat-bridge/issues/68)).
+
+When the server or a proxy closes the connection normally (close code 1000 or 1001, or no code), the bridge does not connect again. It continues to run with no connection. Restart it.
 
 ## Python use
 
@@ -85,7 +87,7 @@ async def main():
 asyncio.run(main())
 ```
 
-The example runs until the server refuses the identity or you stop it. The constructor configures the mailbox, so it needs a real account. It also accepts a ready `client` and `bot` object.
+The example runs until you stop it, or until the server refuses the identity after a lost connection. When the first connection fails, `start()` raises an error and the process does not exit ([issue 68](https://github.com/JarbasHiveMind/HiveMind-deltachat-bridge/issues/68)). The constructor configures the mailbox, so it needs a real account. It also accepts a ready `client` and `bot` object.
 
 ## Container image
 

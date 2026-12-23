@@ -48,7 +48,7 @@ hm-deltachat-bridge --email bot@example.com --email-password "<mailbox password>
    hivemind-core allow-msg recognizer_loop:utterance "<node id>"
    ```
 
-   If you give your own `--password` to `add-client`, make it long. The server refuses a password that is easy to guess, unless you add `--allow-weak-password`.
+   If you give your own `--password` to `add-client`, make it long and random. The server refuses a password that is easy to guess. It checks the password again at each connection, so `--allow-weak-password` alone does not make a weak password usable.
 
 3. Get a mailbox for the bot. See [Bot mailbox](account.md).
 

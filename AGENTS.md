@@ -1,6 +1,6 @@
 # AGENTS.md
 
-`HiveMind-deltachat-bridge` is a HiveMind satellite whose input and output are Delta Chat messages. It sends each message to `hivemind-core` as `recognizer_loop:utterance` and returns each `speak` to the same chat.
+`HiveMind-deltachat-bridge` is a HiveMind satellite whose input and output are Delta Chat messages. It sends each message to `hivemind-core` as `recognizer_loop:utterance` and returns each `speak` to the chat of the last message from that sender.
 
 ## Map
 

@@ -7,7 +7,7 @@ verify: for f in $(grep -ohE -- "--[a-z][a-z-]*" readme.md | sort -u); do grep -
 see: docs/index.md
 -->
 
-This bridge connects a [Delta Chat](https://delta.chat) account to a [HiveMind](https://github.com/JarbasHiveMind/HiveMind-core) server (`hivemind-core`). A user sends a message to the bot. The bridge sends the text to the server, and returns each `speak` reply to the same chat. The bridge is a HiveMind satellite.
+This bridge connects a [Delta Chat](https://delta.chat) account to a [HiveMind](https://github.com/JarbasHiveMind/HiveMind-core) server (`hivemind-core`). A user sends a message to the bot. The bridge sends the text to the server, and returns each `speak` reply to the chat of the last message from that user. The bridge is a HiveMind satellite.
 
 ```text
 Delta Chat  <->  hm-deltachat-bridge  <->  hivemind-core
