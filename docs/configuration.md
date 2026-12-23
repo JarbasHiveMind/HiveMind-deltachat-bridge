@@ -52,7 +52,9 @@ The bridge forwards only the text of a message. It ignores system messages of De
 
 ## Connection loss
 
-When an open server connection drops or closes with an error, the bridge connects again. Before each attempt it waits a random time, between half of a limit and the limit. The limit starts at 1 second, doubles after each failed attempt and stops at 60 seconds. When the server refuses the identity after a lost connection, the bridge stops and exits with code 1. A refusal at the first connection does not stop the process ([issue 68](https://github.com/JarbasHiveMind/HiveMind-deltachat-bridge/issues/68)).
+When an open server connection drops or closes with an error, the bridge connects again. Before each attempt it waits a random time, between half of a limit and the limit. The limit starts at 1 second, doubles after each failed attempt and stops at 60 seconds.
+
+When the server refuses the access key after a lost connection, the bridge stops and exits with code 1. It also stops when the client reads a server Noise key that is different from the recorded key. When the password is wrong after a lost connection, or the server refuses the Noise key of the client, the bridge does not stop. It tries again until the connection succeeds. If your repair changes the identity file or an option, restart the bridge. [Troubleshooting](troubleshooting.md) shows the repairs. A refusal at the first connection does not stop the process ([issue 68](https://github.com/JarbasHiveMind/HiveMind-deltachat-bridge/issues/68)).
 
 When the server or a proxy closes the connection normally (close code 1000 or 1001, or no code), the bridge does not connect again. It continues to run with no connection. Restart it.
 
@@ -87,7 +89,7 @@ async def main():
 asyncio.run(main())
 ```
 
-The example runs until you stop it, or until the server refuses the identity after a lost connection. When the first connection fails, `start()` raises an error and the process does not exit ([issue 68](https://github.com/JarbasHiveMind/HiveMind-deltachat-bridge/issues/68)). The constructor configures the mailbox, so it needs a real account. It also accepts a ready `client` and `bot` object.
+The example runs until you stop it, or until `bridge.refused` is set. That occurs when the server refuses the access key after a lost connection, or when the client reads a server Noise key that is different from the recorded key. When the first connection fails, `start()` raises an error and the process does not exit ([issue 68](https://github.com/JarbasHiveMind/HiveMind-deltachat-bridge/issues/68)). The constructor configures the mailbox, so it needs a real account. It also accepts a ready `client` and `bot` object.
 
 ## Container image
 
@@ -114,6 +116,17 @@ docker run -v "$PWD/creds:/creds:ro" \
 ```
 
 Keep both volumes. `/config` holds the key of the client, and the server refuses a client that loses it. `/data` holds the account database of the bot.
+
+The container starts the bridge at once, and the bridge shows no [invite link](account.md#invite-link). After the build and before the first start, read the link with the same volumes:
+
+```bash
+docker run --rm -v "$PWD/creds:/creds:ro" \
+  -v deltachat-config:/config -v deltachat-data:/data -e TMPDIR=/data \
+  hivemind-deltachat-bridge python -c 'import os
+from hm_deltachat_bridge.deltabot import DeltaChatBot
+bot = DeltaChatBot(email=os.environ["DELTACHAT_EMAIL"], password=os.environ["DELTACHAT_EMAIL_PASSWORD"])
+print(bot.account.get_setup_contact_qr())'
+```
 
 ---
 [← Server setup](setup.md) · [Home](index.md) · [Troubleshooting →](troubleshooting.md)

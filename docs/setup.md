@@ -19,7 +19,7 @@ hivemind-core add-client --name deltachat-bridge --allow recognizer_loop:utteran
 
 The command also prints the node ID of the client. `allow-msg` and `reset-noise-pin` use it.
 
-On the bridge machine, store the credentials and start the bridge with the mailbox login of the bot:
+Read the [invite link](account.md#invite-link) of the bot before you start the bridge. On the bridge machine, store the credentials and start the bridge with the mailbox login of the bot:
 
 ```bash
 hivemind-client --app deltachat-bridge set-identity \
@@ -77,7 +77,7 @@ hm-deltachat-bridge --email bot@example.com --email-password "<mailbox password>
 
    On success, the command prints `== Identity successfully connected to HiveMind!`.
 
-6. Start the bridge.
+6. Read the invite link of the bot with the snippet in [Invite link](account.md#invite-link). Do this first, because the snippet must not run while the bridge runs. Then start the bridge.
 
    ```bash
    hm-deltachat-bridge --email bot@example.com --email-password "<mailbox password>"

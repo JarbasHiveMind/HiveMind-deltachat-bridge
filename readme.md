@@ -37,6 +37,8 @@ On the server, add a client for the bridge. The command prints the access key an
 hivemind-core add-client --name deltachat-bridge --allow recognizer_loop:utterance
 ```
 
+A user needs the invite link or the QR code of the bot. The address alone does not give an encrypted chat, and the bridge shows no link ([issue 70](https://github.com/JarbasHiveMind/HiveMind-deltachat-bridge/issues/70)). Read the link before you start the bridge. [Bot mailbox](docs/account.md#invite-link) shows how to read it.
+
 On the bridge machine, store the credentials and start the bridge with the mailbox login of the bot:
 
 ```bash
@@ -44,8 +46,6 @@ hivemind-client --app deltachat-bridge set-identity \
   --key "<access key>" --password "<password>" --host ws://192.168.1.100
 hm-deltachat-bridge --email bot@example.com --email-password "<mailbox password>"
 ```
-
-A user needs the invite link or the QR code of the bot. The address alone does not give an encrypted chat, and the bridge shows no link ([issue 70](https://github.com/JarbasHiveMind/HiveMind-deltachat-bridge/issues/70)). [Bot mailbox](docs/account.md#invite-link) shows how to read it.
 
 ## Documentation
 

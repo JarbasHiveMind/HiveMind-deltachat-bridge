@@ -11,7 +11,7 @@ With this bridge, a user talks to a HiveMind server from a Delta Chat app.
 
 The bot is one Delta Chat account. Each message to it goes to the server as an utterance.
 
-A user needs the invite link or the QR code of the bot. The address alone does not give an encrypted chat, and the bridge shows no link ([issue 70](https://github.com/JarbasHiveMind/HiveMind-deltachat-bridge/issues/70)). See [Bot mailbox](account.md#invite-link).
+A user needs the invite link or the QR code of the bot. The address alone does not give an encrypted chat, and the bridge shows no link ([issue 70](https://github.com/JarbasHiveMind/HiveMind-deltachat-bridge/issues/70)). Read the link before you start the bridge. See [Bot mailbox](account.md#invite-link).
 
 ## Quickstart
 
