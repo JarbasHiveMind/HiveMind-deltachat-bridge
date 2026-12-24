@@ -1,91 +1,93 @@
-# Setup Walkthrough
+# Server setup
+<!-- agent-hint
+covers: the steps from a server with no clients to the first reply in Delta Chat
+source: hm_deltachat_bridge/__main__.py, hm_deltachat_bridge/__init__.py
+generated: no
+verify: for f in $(grep -ohE -- "--[a-z][a-z-]*" docs/setup.md | sort -u); do grep -qF -- "\"$f\"" hm_deltachat_bridge/__main__.py || case $f in --app|--name|--allow|--allow-weak-password|--access-key|--prerelease|--python) ;; *) exit 1;; esac; done
+see: configuration.md
+-->
 
-From nothing to a working DeltaChat chatbot backed by a HiveMind hub.
+This page takes you from a server with no clients to a reply in a Delta Chat chat. The server needs an agent, which answers the messages. With no agent, a question gets no answer.
 
-## How the bridge fits together
+## Example
 
-The bridge is a HiveMind satellite with two connections:
-
-- **To DeltaChat**: it logs into the bot's mailbox (IMAP/SMTP) and watches for incoming messages. Need a mailbox? See [`accounts-and-chatmail.md`](accounts-and-chatmail.md). A **chatmail** account is the quickest, bot-friendly option.
-- **To the HiveMind hub**: it authenticates with a HiveMind access key and password and exchanges encrypted protocol messages.
-
-Each inbound chat message is tagged with the sender's address and sent to the hub as a `recognizer_loop:utterance`. The hub's `speak` reply carries that address back, so the bridge routes the answer to the right chat.
-
-```
-DeltaChat (email)  ⇄  bridge  ⇄  hivemind-core hub  ⇄  OVOS pipeline / skills
-```
-
-## Step 1: Stand up a HiveMind hub
-
-Install and run [hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core):
+On the server, add a client for the bridge. The command prints the access key and the password:
 
 ```bash
-pip install hivemind-core
-hivemind-core listen
+hivemind-core add-client --name deltachat-bridge --allow recognizer_loop:utterance
 ```
 
-The hub listens on port `5678` by default.
+The command also prints the node ID of the client. `allow-msg` and `reset-noise-pin` use it.
 
-## Step 2: Register the bridge as a client
-
-On the hub machine:
-
-```bash
-hivemind-core add-client --name deltachat-bridge \
-  --access-key "your-access-key" --password "your-password"
-```
-
-Keep the access key and password. List clients with `hivemind-core list-clients`.
-
-A freshly registered client can connect, but the hub denies every message type until you whitelist it. Skipping this is the most common reason a bridge connects but never replies:
-
-```bash
-hivemind-core allow-msg recognizer_loop:utterance deltachat-bridge
-hivemind-core allow-msg speak deltachat-bridge
-```
-
-## Step 3: Prepare the bot mailbox
-
-1. Create or pick an email account for the bot (any IMAP/SMTP provider).
-2. Note the address and password. Where the provider enforces app passwords (for example for IMAP access), generate one.
-3. The bot's address is what users message to reach the hub.
-
-## Step 4: Install the native DeltaChat library
-
-The `deltachat` Python package binds to native `libdeltachat` / `deltachat-core`. Install it via your platform package manager or from the [DeltaChat core releases](https://github.com/deltachat/deltachat-core-rust) before installing the bridge.
-
-## Step 5: Install the bridge
-
-```bash
-pip install HiveMind-deltachat-bridge
-```
-
-## Step 6: Provide the HiveMind credentials
-
-Store an identity once:
+Read the [invite link](account.md#invite-link) of the bot before you start the bridge. On the bridge machine, store the credentials and start the bridge with the mailbox login of the bot:
 
 ```bash
 hivemind-client --app deltachat-bridge set-identity \
-  --key "your-access-key" \
-  --password "your-password" \
-  --host "ws://192.168.1.100"
+  --key "<access key>" --password "<password>" --host ws://192.168.1.100
+hm-deltachat-bridge --email bot@example.com --email-password "<mailbox password>"
 ```
 
-or pass `--key/--password/--host` on each run.
+## Steps
 
-## Step 7: Run
+1. Install [hivemind-core](https://github.com/JarbasHiveMind/HiveMind-core) on the server, set up its agent, then start it. By default, the agent is OpenVoiceOS. The server connects to its message bus at `127.0.0.1:8181`.
 
-```bash
-hm-deltachat-bridge \
-  --email "bot@example.com" \
-  --email-password "mailbox-password"
-```
+   [Install and run a server](https://github.com/JarbasHiveMind/HiveMind-core/blob/dev/docs/install-and-run.md) shows how to select another agent.
 
-The bridge logs `connected to DeltaChat` and `connected to HiveMind`.
+   ```bash
+   uv venv
+   . .venv/bin/activate
+   uv pip install --prerelease=allow hivemind-core
+   hivemind-core listen
+   ```
 
-## Step 8: Talk to it
+2. Add the client with `add-client`, as in the example. A client can send only the message types that the server allows. The bridge sends one type, `recognizer_loop:utterance`.
 
-From any DeltaChat client, start a chat with `bot@example.com` and send a message. The bridge forwards it to the hub and replies with the spoken answer.
+   For a client that exists, give its node ID or its access key. `add-client` prints the node ID, and `hivemind-core list-clients` shows it. The server does not accept the client name here:
+
+   ```bash
+   hivemind-core allow-msg recognizer_loop:utterance "<node id>"
+   ```
+
+   If you give your own `--password` to `add-client`, make it long and random. The server refuses a password that is easy to guess. It checks the password again at each connection, so `--allow-weak-password` alone does not make a weak password usable.
+
+3. Get a mailbox for the bot. See [Bot mailbox](account.md).
+
+4. Install the bridge on the bridge machine. Use Linux on x86_64 or aarch64.
+
+   ```bash
+   uv venv --python 3.13
+   . .venv/bin/activate
+   uv pip install --prerelease=allow HiveMind-deltachat-bridge
+   ```
+
+5. Store the server credentials. Use the application name `deltachat-bridge`, which is the name that the bridge reads.
+
+   ```bash
+   hivemind-client --app deltachat-bridge set-identity \
+     --key "<access key>" --password "<password>" --host ws://192.168.1.100
+   ```
+
+   The command prints the path of the identity file, `~/.config/hivemind/deltachat-bridge/_identity.json`. The first run also prints the public key of the client.
+
+   Test the connection before you start the bridge:
+
+   ```bash
+   hivemind-client --app deltachat-bridge test-identity
+   ```
+
+   On success, the command prints `== Identity successfully connected to HiveMind!`.
+
+6. Read the invite link of the bot with the snippet in [Invite link](account.md#invite-link). Do this first, because the snippet must not run while the bridge runs. Then start the bridge.
+
+   ```bash
+   hm-deltachat-bridge --email bot@example.com --email-password "<mailbox password>"
+   ```
+
+   The bridge logs `== connected to DeltaChat` and then `== connected to HiveMind`.
+
+   The bridge connects to port 5678. It does not read a port from the identity file. If your server uses a different port, give it with `--port`.
+
+7. In a Delta Chat app, open the invite link of the bot or scan its QR code, then send a message. The address alone does not give an encrypted chat, and the bridge shows no link ([issue 70](https://github.com/JarbasHiveMind/HiveMind-deltachat-bridge/issues/70)). See [Invite link](account.md#invite-link).
 
 ---
-[Home](../readme.md) · [Accounts & chatmail →](accounts-and-chatmail.md)
+[← Bot mailbox](account.md) · [Home](index.md) · [Configuration →](configuration.md)
